@@ -1,0 +1,72 @@
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+let cards = [
+  { id: 1, suit: "Hearts", value: "Ace" },
+  { id: 2, suit: "Spades", value: "King" }
+];
+
+
+// GET all cards
+app.get("/cards", (req, res) => {
+  res.status(200).json(cards);
+});
+
+
+// GET card by id
+app.get("/cards/:id", (req, res) => {
+  const card = cards.find(c => c.id == req.params.id);
+
+  if (!card) {
+    return res.status(404).json({ message: "Card not found" });
+  }
+
+  res.json(card);
+});
+
+
+// ADD new card
+app.post("/cards", (req, res) => {
+
+  const newCard = {
+    id: Date.now(),
+    suit: req.body.suit,
+    value: req.body.value
+  };
+
+  cards.push(newCard);
+
+  res.status(201).json(newCard);
+});
+
+
+// UPDATE card
+app.put("/cards/:id", (req, res) => {
+
+  const card = cards.find(c => c.id == req.params.id);
+
+  if (!card) {
+    return res.status(404).json({ message: "Card not found" });
+  }
+
+  card.suit = req.body.suit;
+  card.value = req.body.value;
+
+  res.json(card);
+});
+
+
+// DELETE card
+app.delete("/cards/:id", (req, res) => {
+
+  cards = cards.filter(c => c.id != req.params.id);
+
+  res.json({ message: "Card deleted" });
+});
+
+
+app.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
